@@ -1,0 +1,39 @@
+{
+  "id": 3,
+  "jsonrpc": "2.0",
+  "result": {
+    "_meta": {
+      "ui": {
+        "resourceUri": "ui://stitch.googleapis.com/project-viewer",
+        "visibility": [
+          "model",
+          "app"
+        ]
+      }
+    },
+    "content": [
+      {
+        "text": "{\"name\":\"projects/2436117186383209289/screens/afb2b6d6be71456da5fda93ce48581d3\",\"title\":\"Expense Art \u2013 Icon Library Showcase\",\"screenshot\":{\"name\":\"projects/2436117186383209289/screens/afb2b6d6be71456da5fda93ce48581d3/fileEntries/screenshot\",\"downloadUrl\":\"https://stitch.googleapis.com/v1/projects/2436117186383209289/files/screenshot_00066154207ecd31022d4fc2df0e4aa5:download\",\"mimeType\":\"image/png\"},\"htmlCode\":{\"name\":\"projects/2436117186383209289/screens/afb2b6d6be71456da5fda93ce48581d3/fileEntries/html\",\"downloadUrl\":\"https://stitch.googleapis.com/v1/projects/2436117186383209289/files/afb2b6d6be71456da5fda93ce48581d3:download\",\"mimeType\":\"text/html\"},\"width\":\"2560\",\"height\":\"4038\",\"deviceType\":\"DESKTOP\",\"screenType\":\"DESIGN\"}",
+        "type": "text"
+      }
+    ],
+    "structuredContent": {
+      "deviceType": "DESKTOP",
+      "height": "4038",
+      "htmlCode": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2436117186383209289/files/afb2b6d6be71456da5fda93ce48581d3:download",
+        "mimeType": "text/html",
+        "name": "projects/2436117186383209289/screens/afb2b6d6be71456da5fda93ce48581d3/fileEntries/html"
+      },
+      "name": "projects/2436117186383209289/screens/afb2b6d6be71456da5fda93ce48581d3",
+      "screenType": "DESIGN",
+      "screenshot": {
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2436117186383209289/files/screenshot_00066154207ecd31022d4fc2df0e4aa5:download",
+        "mimeType": "image/png",
+        "name": "projects/2436117186383209289/screens/afb2b6d6be71456da5fda93ce48581d3/fileEntries/screenshot"
+      },
+      "title": "Expense Art \u2013 Icon Library Showcase",
+      "width": "2560"
+    }
+  }
+}

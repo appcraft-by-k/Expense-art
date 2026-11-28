@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#121316;}body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-tertiary-fixed-variant": "#871e25", "surface-container": "#1f1f23", "on-primary-fixed-variant": "#004590", "secondary-fixed-dim": "#69dbac", "on-tertiary-container": "#79121c", "surface-container-low": "#1b1b1f", "on-primary-fixed": "#001b3f", "on-tertiary": "#670211", "on-background": "#e3e2e6", "background": "#121316", "surface-variant": "#343538", "primary-container": "#76a7ff", "inverse-on-surface": "#2f3034", "primary-fixed": "#d7e2ff", "on-error-container": "#ffdad6", "secondary-container": "#28a378", "surface": "#121316", "on-surface": "#e3e2e6", "on-error": "#690005", "primary-fixed-dim": "#abc7ff", "surface-tint": "#abc7ff", "on-primary": "#002f66", "outline": "#8c909d", "on-secondary-fixed": "#002115", "inverse-surface": "#e3e2e6", "surface-container-high": "#292a2d", "on-secondary": "#003826", "on-primary-container": "#003b7d", "tertiary-container": "#ff8281", "on-tertiary-fixed": "#410007", "error-container": "#93000a", "on-secondary-fixed-variant": "#005139", "tertiary-fixed": "#ffdad8", "surface-container-highest": "#343538", "tertiary": "#ffb3b0", "inverse-primary": "#225db0", "outline-variant": "#424752", "on-secondary-container": "#003120", "on-surface-variant": "#c2c6d3", "surface-bright": "#38393c", "secondary-fixed": "#86f8c7", "surface-dim": "#121316", "primary": "#abc7ff", "secondary": "#69dbac", "tertiary-fixed-dim": "#ffb3b0", "surface-container-lowest": "#0d0e11", "error": "#ffb4ab" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-lg": "1.25rem", "space-sm": "0.5rem", "space-xl": "1.5rem", "gutter": "1rem", "space-md": "1rem", "space-xs": "0.25rem", "margin": "1rem" }, fontFamily: { "display-lg-mobile": ["Roboto Flex"], "label-sm": ["Roboto Flex"], "body-lg": ["Roboto Flex"], "headline-sm": ["Roboto Flex"], "label-md": ["Roboto Flex"], "label-lg": ["Roboto Flex"], "headline-md": ["Roboto Flex"], "body-sm": ["Roboto Flex"], "headline-lg": ["Roboto Flex"], "body-md": ["Roboto Flex"], "display-lg": ["Roboto Flex"] }, fontSize: { "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex justify-between items-center px-margin pt-space-xs text-on-surface-variant"><span class="font-label-sm text-label-sm font-semibold tracking-wide text-on-surface">09:41</span><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px]">wifi</span><span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span><span class="material-symbols-outlined text-[18px]">battery_full</span></div></div><div class="h-16 px-margin flex items-center justify-between"><div class="flex flex-col"><span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Expense Art</span><span class="font-headline-md text-headline-md text-on-surface leading-tight">Debt And Goals</span></div><div class="flex items-center gap-space-xs"><button class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[22px]">notifications</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-margin pt-24 pb-28 bg-surface"><div class="flex flex-col w-full gap-space-lg">
+<!-- Top Segmented Switch (One UI ergonomics) -->
+<div class="flex p-1 bg-surface-container-lowest rounded-full gap-1">
+<button class="flex-1 py-2.5 px-space-md rounded-full bg-primary font-label-lg text-label-lg text-on-primary font-semibold text-center transition-all duration-200 active:scale-[0.98] shadow-sm" id="toggle-debt">
+      Debt &amp; Lend
+    </button>
+<button class="flex-1 py-2.5 px-space-md rounded-full bg-transparent font-label-lg text-label-lg text-on-surface-variant font-medium text-center transition-all duration-200 active:scale-[0.98] hover:text-on-surface" id="toggle-savings">
+      Savings Goals
+    </button>
+</div>
+<!-- Sub-Filter Pills (One UI Scrollable Track) -->
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar py-0.5 -mx-margin px-margin">
+<button class="shrink-0 px-3.5 py-1.5 rounded-full bg-primary font-label-md text-label-md text-on-primary font-semibold active:scale-95 transition-transform flex items-center gap-1.5">
+<span>All Records</span>
+<span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
+</button>
+<button class="shrink-0 px-3.5 py-1.5 rounded-full bg-surface-container font-label-md text-label-md text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform flex items-center gap-1.5">
+<span>I Owe (Borrowed)</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container-highest text-tertiary font-label-sm text-[10px]">2</span>
+</button>
+<button class="shrink-0 px-3.5 py-1.5 rounded-full bg-surface-container font-label-md text-label-md text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform flex items-center gap-1.5">
+<span>Owed to Me (Lent)</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container-highest text-secondary font-label-sm text-[10px]">2</span>
+</button>
+</div>
+<!-- Dual Balance Overview Cards (Bento-style 2-column) -->
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- I Owe Card -->
+<div class="flex flex-col justify-between p-space-md bg-surface-container-low rounded-xl active:scale-[0.99] transition-transform">
+<div class="flex items-start justify-between">
+<div class="w-8 h-8 rounded-full bg-error-container/40 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[18px]">south_west</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest font-label-sm text-label-sm text-tertiary font-medium">To Repay</span>
+</div>
+<div class="flex flex-col mt-3">
+<span class="font-label-sm text-label-sm text-on-surface-variant">I Owe</span>
+<span class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight mt-0.5">₹18,000</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant/80 mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">group</span>
+          2 active lenders
+        </span>
+</div>
+</div>
+<!-- Owed to Me Card -->
+<div class="flex flex-col justify-between p-space-md bg-surface-container-low rounded-xl active:scale-[0.99] transition-transform">
+<div class="flex items-start justify-between">
+<div class="w-8 h-8 rounded-full bg-secondary-container/30 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest font-label-sm text-label-sm text-secondary font-medium">To Collect</span>
+</div>
+<div class="flex flex-col mt-3">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Owed to Me</span>
+<span class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight mt-0.5">₹12,000</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant/80 mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">group</span>
+          2 active borrowers
+        </span>
+</div>
+</div>
+</div>
+<!-- Active Ledger Section -->
+<div class="flex flex-col gap-space-sm">
+<!-- Header with Sort Trigger -->
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface">Active Ledger</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm font-semibold text-primary">4</span>
+</div>
+<button class="flex items-center gap-1 font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-1">
+<span>By Due Date</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</button>
+</div>
+<!-- Grouped Ledger Container -->
+<div class="flex flex-col bg-surface-container-low rounded-xl overflow-hidden shadow-sm">
+<!-- Item 1: Vikram Sharma -->
+<div class="flex flex-col p-space-md gap-3 bg-surface-container-low hover:bg-surface-container/60 transition-colors">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface font-headline-sm text-headline-sm">
+              V
+            </div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight">Vikram Sharma</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Borrowed (I Owe) · Personal Loan</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-headline-sm text-headline-sm font-bold text-tertiary">-₹10,000</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">of ₹15,000</span>
+</div>
+</div>
+<!-- Progress Tracker -->
+<div class="flex flex-col gap-1.5 mt-0.5">
+<div class="flex justify-between items-center font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Repaid: ₹5,000</span>
+<span class="text-primary font-medium">33% completed</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full rounded-full bg-primary" style="width: 33.33%;"></div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px] text-primary">schedule</span>
+<span>Due in 10 days (Nov 5)</span>
+</div>
+<button class="px-3.5 py-1.5 rounded-full bg-on-primary-fixed/60 text-primary hover:bg-on-primary-fixed active:scale-95 transition-all font-label-md text-label-md font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">payments</span>
+<span>Record Repayment</span>
+</button>
+</div>
+</div>
+<div class="h-[1px] bg-surface-variant/40 ml-16 mr-space-md"></div>
+<!-- Item 2: Rohit Verma -->
+<div class="flex flex-col p-space-md gap-2 bg-surface-container-low hover:bg-surface-container/60 transition-colors">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface font-headline-sm text-headline-sm">
+              R
+            </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight">Rohit Verma</span>
+<span class="px-2 py-0.2 rounded-full bg-surface-container-highest font-label-sm text-[10px] text-on-surface-variant">Active</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Borrowed (I Owe) · Full original balance</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-headline-sm text-headline-sm font-bold text-tertiary">-₹8,000</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">0% paid</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">event</span>
+<span>Due 15 Nov</span>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-highest font-label-sm text-label-sm text-on-surface-variant">
+            Pending Repayment
+          </span>
+</div>
+</div>
+<div class="h-[1px] bg-surface-variant/40 ml-16 mr-space-md"></div>
+<!-- Item 3: Ananya Iyer -->
+<div class="flex flex-col p-space-md gap-2 bg-surface-container-low hover:bg-surface-container/60 transition-colors">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-container/20 text-secondary flex items-center justify-center font-headline-sm text-headline-sm">
+              A
+            </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight">Ananya Iyer</span>
+<span class="px-2 py-0.2 rounded-full bg-secondary-container/30 text-secondary font-label-sm text-[10px] font-semibold">₹3,000 paid</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Lent (Owed to Me) · Concert tickets advance</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-headline-sm text-headline-sm font-bold text-secondary">+₹7,000</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Original: ₹10,000</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">calendar_today</span>
+<span>Due 28 Nov</span>
+</div>
+<button class="px-3 py-1 rounded-full bg-surface-container font-label-md text-label-md text-on-surface hover:bg-surface-container-high transition-colors active:scale-95">
+            Log Receipt
+          </button>
+</div>
+</div>
+<div class="h-[1px] bg-surface-variant/40 ml-16 mr-space-md"></div>
+<!-- Item 4: Karan Patel (Overdue) -->
+<div class="flex flex-col p-space-md gap-2 bg-surface-container-low hover:bg-surface-container/60 transition-colors">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-error-container/30 text-tertiary flex items-center justify-center font-headline-sm text-headline-sm">
+              K
+            </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight">Karan Patel</span>
+<span class="px-2 py-0.2 rounded-full bg-error-container/50 text-error font-label-sm text-[10px] font-bold">Overdue</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Lent (Owed to Me) · Freelance gear</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-headline-sm text-headline-sm font-bold text-secondary">+₹5,000</span>
+<span class="font-label-sm text-label-sm text-tertiary">Overdue by 3 days</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1.5 text-tertiary font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[16px] text-tertiary">warning</span>
+<span>Due date was Oct 23</span>
+</div>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-highest text-tertiary hover:bg-error-container/40 active:scale-95 transition-all font-label-md text-label-md font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">notification_important</span>
+<span>Send Reminder</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Savings Goals Section -->
+<div class="flex flex-col gap-space-sm pt-2">
+<!-- Header -->
+<div class="flex items-center justify-between px-1">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Savings Goals</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold mt-0.5">₹1,25,000 Total Saved</span>
+</div>
+<button class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+<!-- Savings Cards List -->
+<div class="flex flex-col gap-space-sm">
+<!-- Goal 1: Emergency Fund -->
+<div class="p-space-md bg-surface-container-low rounded-xl flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-secondary-container/20 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">shield</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight">Emergency Fund</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Safe buffer (6 months)</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">₹80,000</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">of ₹1,50,000</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center font-label-sm text-label-sm">
+<span class="text-secondary font-medium">53% accumulated</span>
+<span class="text-on-surface-variant">₹70,000 remaining</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full rounded-full bg-secondary-container" style="width: 53.3%;"></div>
+</div>
+</div>
+</div>
+<!-- Goal 2: MacBook Pro M3 -->
+<div class="p-space-md bg-surface-container-low rounded-xl flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-container/20 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">laptop_mac</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight">MacBook Pro M3</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Target: Jan 2025</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">₹35,000</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">of ₹1,20,000</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center font-label-sm text-label-sm">
+<span class="text-primary font-medium">29% saved</span>
+<span class="text-on-surface-variant">₹85,000 remaining</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full rounded-full bg-primary" style="width: 29.1%;"></div>
+</div>
+</div>
+</div>
+<!-- Goal 3: Goa Vacation -->
+<div class="p-space-md bg-surface-container-low rounded-xl flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-tertiary-container/20 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">beach_access</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight">Goa Vacation</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Target: Dec 2024</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">₹10,000</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">of ₹25,000</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center font-label-sm text-label-sm">
+<span class="text-tertiary font-medium">40% saved</span>
+<span class="text-on-surface-variant">₹15,000 remaining</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full rounded-full bg-tertiary" style="width: 40%;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- View Full Savings Dashboard Action -->
+<button class="w-full py-3.5 px-space-md rounded-xl bg-surface-container font-label-lg text-label-lg text-on-surface font-semibold flex items-center justify-center gap-2 hover:bg-surface-container-high active:scale-[0.98] transition-all mt-1">
+<span>View Full Savings Dashboard</span>
+<span class="material-symbols-outlined text-[18px] text-primary">arrow_forward</span>
+</button>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for top toggle
+  const debtBtn = document.getElementById('toggle-debt');
+  const savingsBtn = document.getElementById('toggle-savings');
+
+  if (debtBtn && savingsBtn) {
+    debtBtn.addEventListener('click', () => {
+      debtBtn.className = "flex-1 py-2.5 px-space-md rounded-full bg-primary font-label-lg text-label-lg text-on-primary font-semibold text-center transition-all duration-200 active:scale-[0.98] shadow-sm";
+      savingsBtn.className = "flex-1 py-2.5 px-space-md rounded-full bg-transparent font-label-lg text-label-lg text-on-surface-variant font-medium text-center transition-all duration-200 active:scale-[0.98] hover:text-on-surface";
+    });
+
+    savingsBtn.addEventListener('click', () => {
+      savingsBtn.className = "flex-1 py-2.5 px-space-md rounded-full bg-primary font-label-lg text-label-lg text-on-primary font-semibold text-center transition-all duration-200 active:scale-[0.98] shadow-sm";
+      debtBtn.className = "flex-1 py-2.5 px-space-md rounded-full bg-transparent font-label-lg text-label-lg text-on-surface-variant font-medium text-center transition-all duration-200 active:scale-[0.98] hover:text-on-surface";
+    });
+  }
+</script></main><div class="fixed bottom-20 right-margin z-50"><a class="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-lg active:scale-95 transition-transform hover:brightness-105" data-path="add-transaction" href="#"><span class="material-symbols-outlined text-[28px]">add</span></a></div><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-low/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.2)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-16 px-gutter"><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="home-dashboard" href="#"><span class="material-symbols-outlined text-[24px]">grid_view</span><span class="font-label-sm text-label-sm">Home</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="expenses-ledger" href="#"><span class="material-symbols-outlined text-[24px]">receipt_long</span><span class="font-label-sm text-label-sm">Expenses</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 transition-colors text-primary font-semibold" data-path="debt-and-goals" href="#"><span class="material-symbols-outlined text-[24px]">savings</span><span class="font-label-sm text-label-sm">Debt &amp; Goals</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="reminders-schedule" href="#"><span class="material-symbols-outlined text-[24px]">event_upcoming</span><span class="font-label-sm text-label-sm">Reminders</span></a></div></nav></body></html>

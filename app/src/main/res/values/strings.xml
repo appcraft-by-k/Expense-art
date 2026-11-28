@@ -1,3 +1,71 @@
 <resources>
     <string name="app_name">Expense art</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_expenses">Expenses</string>
+    <string name="tab_debt_goals">Debt &amp; Goals</string>
+    <string name="tab_reminders">Reminders</string>
+
+    <string name="empty_tab_message">Feature under construction</string>
+    <string name="add_transaction">Add transaction</string>
+
+    <string name="currency_symbol">₹</string>
+    <string name="entry_title">New Entry</string>
+    <string name="entry_close">Close</string>
+    <string name="entry_type_expense">Expense</string>
+    <string name="entry_type_income">Income</string>
+    <string name="entry_amount_label">Enter amount</string>
+    <string name="entry_amount_zero">0</string>
+    <string name="entry_quick_add_100">+₹100</string>
+    <string name="entry_quick_add_500">+₹500</string>
+    <string name="entry_quick_add_1000">+₹1,000</string>
+    <string name="entry_clear">Clear</string>
+    <string name="entry_amount_error">Enter an amount greater than zero</string>
+    <string name="entry_category_label">Category</string>
+    <string name="entry_category_loading">Loading categories…</string>
+    <string name="entry_category_empty">No categories available</string>
+    <string name="entry_date_label">Date &amp; time</string>
+    <string name="entry_date_change">Change</string>
+    <string name="entry_today">Today</string>
+    <string name="entry_payment_label">Payment method</string>
+    <string name="entry_payment_loading">Loading payment methods…</string>
+    <string name="entry_payment_empty">No payment methods</string>
+    <string name="entry_note_label">Note (optional)</string>
+    <string name="entry_note_placeholder">Add remark or tag…</string>
+    <string name="entry_save_expense">Save expense</string>
+    <string name="entry_save_income">Save income</string>
+    <string name="entry_cancel">Cancel</string>
+    <string name="entry_save_error">Couldn’t save. Please try again.</string>
+    <string name="entry_saved">Entry saved</string>
+    <string name="ledger_title">Expenses Ledger</string>
+    <string name="ledger_brand">EXPENSE ART</string>
+    <string name="ledger_selection_total">Selected entries</string>
+    <plurals name="ledger_entries">
+        <item quantity="one">%d entry this month</item>
+        <item quantity="other">%d entries this month</item>
+    </plurals>
+    <string name="ledger_previous_month">Previous</string>
+    <string name="ledger_next_month">Next</string>
+    <string name="ledger_all">All</string>
+    <string name="ledger_total_expenses">Total expenses</string>
+    <string name="ledger_total_income">Total income</string>
+    <string name="ledger_recent_activity">Recent Activity</string>
+    <string name="ledger_empty">No entries for this selection. Tap + to add an entry.</string>
+    <string name="ledger_load_error">Couldn’t load entries. Please reopen the app to try again.</string>
+    <string name="ledger_today">Today, %1$s</string>
+    <string name="ledger_yesterday">Yesterday, %1$s</string>
+    <string name="home_title">Home Dashboard</string>
+    <string name="home_overview">Overview</string>
+    <string name="home_subtitle">Your money at a glance</string>
+    <string name="home_spent">Spent</string>
+    <string name="home_cash_flow">Monthly cash flow</string>
+    <string name="home_balance_description">Income minus expenses for this month</string>
+    <string name="home_income_spent">%1$.0f%% of income spent</string>
+    <string name="home_no_income">No income recorded for this month</string>
+    <string name="home_categories">Top categories</string>
+    <string name="home_categories_empty">No entries for this type in this month.</string>
+    <string name="home_view_breakdown">View breakdown</string>
+    <string name="home_recent_subtitle">Latest income and expenses in this month</string>
+    <string name="home_view_expenses">View expenses</string>
+    <string name="home_view_income">View income</string>
 </resources>

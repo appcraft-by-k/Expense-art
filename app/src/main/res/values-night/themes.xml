@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window setup only; Compose MaterialTheme owns the app color scheme. -->
+    <style name="Theme.ExpenseArt" parent="android:Theme.Material.NoActionBar" />
+</resources>
