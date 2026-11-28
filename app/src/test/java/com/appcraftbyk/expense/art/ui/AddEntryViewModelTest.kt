@@ -11,14 +11,17 @@ import com.appcraftbyk.expense.art.data.local.TransactionDao
 import com.appcraftbyk.expense.art.data.local.TransactionEntity
 import com.appcraftbyk.expense.art.data.local.TransactionType
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -28,6 +31,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddEntryViewModelTest {
@@ -48,16 +52,21 @@ class AddEntryViewModelTest {
     )
 
     private lateinit var transactionDao: FakeTransactionDao
+    private lateinit var categoryDao: FakeCategoryDao
     private lateinit var viewModel: AddEntryViewModel
+    private lateinit var originalLocale: Locale
 
     @Before
     fun setUp() {
+        originalLocale = Locale.getDefault()
+        Locale.setDefault(Locale.US)
         Dispatchers.setMain(testDispatcher)
         transactionDao = FakeTransactionDao()
+        categoryDao = FakeCategoryDao(expenseCategories, incomeCategories)
         viewModel = AddEntryViewModel(
             transactionRepository = TransactionRepository(transactionDao, now = { fixedNow }),
             categoryRepository = CategoryRepository(
-                FakeCategoryDao(expenseCategories, incomeCategories),
+                categoryDao,
                 now = { fixedNow }
             ),
             paymentMethodRepository = PaymentMethodRepository(
@@ -71,6 +80,7 @@ class AddEntryViewModelTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+        Locale.setDefault(originalLocale)
     }
 
     @Test
@@ -174,6 +184,99 @@ class AddEntryViewModelTest {
         assertEquals(0L, parseAmountMinor(""))
         assertEquals("1450.50", formatAmountInput(145_050L))
         assertEquals("1450", formatAmountInput(145_000L))
+    }
+
+    @Test
+    fun `comma decimal input and quick additions retain their value`() = runTest {
+        Locale.setDefault(Locale.GERMANY)
+        viewModel.start(TransactionType.EXPENSE)
+        advanceUntilIdle()
+
+        viewModel.onAmountChanged("1.450,50")
+        assertEquals("1450,50", viewModel.uiState.value.amountInput)
+        assertEquals(145_050L, viewModel.uiState.value.amountMinor)
+        viewModel.onQuickAmountAdded(10_000)
+        assertEquals("1550,50", viewModel.uiState.value.amountInput)
+        viewModel.onAmountChanged(viewModel.uiState.value.amountInput + "0")
+        viewModel.save()
+        advanceUntilIdle()
+        assertEquals(155_050L, transactionDao.inserted.single().amountMinor)
+        assertEquals("12,50", sanitizeAmountInput("12,50"))
+        assertEquals(1_250L, parseAmountMinor("12,50"))
+    }
+
+    @Test
+    fun `large amounts keep both fractional digits`() {
+        assertEquals("12345678.99", sanitizeAmountInput("12345678.99"))
+        assertEquals("123456789.50", sanitizeAmountInput("123456789.50"))
+        assertEquals(1_234_567_899L, parseAmountMinor(sanitizeAmountInput("12345678.99")))
+        assertEquals("999999999.99", sanitizeAmountInput("999999999.999"))
+    }
+
+    @Test
+    fun `sub rupee amount without leading zero can be saved`() = runTest {
+        viewModel.start(TransactionType.EXPENSE)
+        advanceUntilIdle()
+        viewModel.onAmountChanged(".50")
+        assertTrue(viewModel.uiState.value.canSave)
+        viewModel.save()
+        advanceUntilIdle()
+        assertEquals(50L, transactionDao.inserted.single().amountMinor)
+        assertEquals(50L, parseAmountMinor(",50", Locale.GERMANY))
+        assertEquals(0L, parseAmountMinor("."))
+    }
+
+    @Test
+    fun `type switch cannot save stale categories while income query is pending`() = runTest {
+        viewModel.start(TransactionType.EXPENSE)
+        advanceUntilIdle()
+        viewModel.onAmountChanged("100")
+        categoryDao.queryDelayMillis = 1_000
+
+        viewModel.onTypeSelected(TransactionType.INCOME)
+        runCurrent()
+        assertTrue(viewModel.uiState.value.categories.isEmpty())
+        assertFalse(viewModel.uiState.value.isCategoriesLoaded)
+        viewModel.onCategorySelected(1)
+        assertEquals(null, viewModel.uiState.value.selectedCategoryId)
+        assertFalse(viewModel.uiState.value.canSave)
+        viewModel.save()
+        assertTrue(transactionDao.inserted.isEmpty())
+
+        advanceUntilIdle()
+        assertEquals(incomeCategories, viewModel.uiState.value.categories)
+        viewModel.onCategorySelected(1)
+        assertEquals(3L, viewModel.uiState.value.selectedCategoryId)
+        viewModel.save()
+        advanceUntilIdle()
+        assertEquals(3L, transactionDao.inserted.single().categoryId)
+    }
+
+    @Test
+    fun `starting a different type clears the previous catalog`() = runTest {
+        viewModel.start(TransactionType.EXPENSE)
+        advanceUntilIdle()
+        categoryDao.queryDelayMillis = 1_000
+
+        viewModel.start(TransactionType.INCOME)
+        assertTrue(viewModel.uiState.value.categories.isEmpty())
+        assertFalse(viewModel.uiState.value.isCategoriesLoaded)
+        assertEquals(null, viewModel.uiState.value.selectedCategoryId)
+        advanceUntilIdle()
+        assertEquals(incomeCategories, viewModel.uiState.value.categories)
+    }
+
+    @Test
+    fun `save rejects a category that no longer exists`() = runTest {
+        viewModel.start(TransactionType.EXPENSE)
+        advanceUntilIdle()
+        viewModel.onAmountChanged("100")
+        categoryDao.missingIds += 1L
+        viewModel.save()
+        advanceUntilIdle()
+        assertTrue(transactionDao.inserted.isEmpty())
+        assertTrue(viewModel.uiState.value.saveError)
+        assertFalse(viewModel.uiState.value.isSaving)
     }
 
     @Test
@@ -287,6 +390,8 @@ class AddEntryViewModelTest {
         private val expenseCategories: List<CategoryEntity>,
         private val incomeCategories: List<CategoryEntity>
     ) : CategoryDao {
+        var queryDelayMillis: Long = 0
+        val missingIds = mutableSetOf<Long>()
 
         override suspend fun insert(category: CategoryEntity): Long = 0
 
@@ -298,12 +403,13 @@ class AddEntryViewModelTest {
             flowOf(expenseCategories + incomeCategories)
 
         override fun observeByType(type: TransactionType): Flow<List<CategoryEntity>> =
-            flowOf(
-                if (type == TransactionType.EXPENSE) expenseCategories else incomeCategories
-            )
+            flow {
+                delay(queryDelayMillis)
+                emit(if (type == TransactionType.EXPENSE) expenseCategories else incomeCategories)
+            }
 
         override suspend fun findById(id: Long): CategoryEntity? =
-            (expenseCategories + incomeCategories).find { it.id == id }
+            (expenseCategories + incomeCategories).find { it.id == id && it.id !in missingIds }
 
         override suspend fun findByName(name: String, type: TransactionType): CategoryEntity? =
             null

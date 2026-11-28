@@ -13,6 +13,7 @@ import com.appcraftbyk.expense.art.data.local.CategoryEntity
 import com.appcraftbyk.expense.art.data.local.PaymentMethodEntity
 import com.appcraftbyk.expense.art.data.local.TransactionType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Locale
+import java.text.DecimalFormatSymbols
 
 /** Immutable state for the add-expense / add-income form. */
 data class AddEntryUiState(
@@ -41,7 +43,8 @@ data class AddEntryUiState(
     val saveError: Boolean = false
 ) {
     val canSave: Boolean
-        get() = amountMinor > 0 && selectedCategoryId != null && !isSaving
+        get() = amountMinor > 0 && isCategoriesLoaded && !isSaving &&
+            categories.any { it.id == selectedCategoryId && it.type == type }
 }
 
 /** Creates income and expense entries through [TransactionRepository]. */
@@ -63,9 +66,12 @@ class AddEntryViewModel(
         viewModelScope.launch {
             _uiState.map { it.type }
                 .distinctUntilChanged()
-                .flatMapLatest { categoryRepository.observeByType(it) }
-                .collect { categories ->
+                .flatMapLatest { type ->
+                    categoryRepository.observeByType(type).map { type to it }
+                }
+                .collect { (type, categories) ->
                     _uiState.update { state ->
+                        if (state.type != type) return@update state
                         state.copy(
                             categories = categories,
                             selectedCategoryId = state.selectedCategoryId
@@ -98,9 +104,9 @@ class AddEntryViewModel(
         _uiState.update { current ->
             AddEntryUiState(
                 type = type,
-                categories = current.categories,
+                categories = current.categories.filter { it.type == type },
                 selectedCategoryId = current.categories.firstOrNull { it.type == type }?.id,
-                isCategoriesLoaded = current.isCategoriesLoaded,
+                isCategoriesLoaded = current.isCategoriesLoaded && current.type == type,
                 paymentMethods = current.paymentMethods,
                 selectedPaymentMethodId = current.selectedPaymentMethodId
                     ?.takeIf { id -> current.paymentMethods.any { it.id == id } }
@@ -118,7 +124,9 @@ class AddEntryViewModel(
             } else {
                 state.copy(
                     type = type,
+                    categories = emptyList(),
                     selectedCategoryId = null,
+                    isCategoriesLoaded = false,
                     amountError = false,
                     saveError = false
                 )
@@ -157,7 +165,11 @@ class AddEntryViewModel(
     }
 
     fun onCategorySelected(categoryId: Long) {
-        _uiState.update { it.copy(selectedCategoryId = categoryId, saveError = false) }
+        _uiState.update { state ->
+            if (state.isCategoriesLoaded && state.categories.any { it.id == categoryId && it.type == state.type }) {
+                state.copy(selectedCategoryId = categoryId, saveError = false)
+            } else state
+        }
     }
 
     fun onPaymentMethodSelected(paymentMethodId: Long?) {
@@ -180,7 +192,9 @@ class AddEntryViewModel(
         }
 
         val categoryId = state.selectedCategoryId
-        if (categoryId == null) {
+        if (!state.isCategoriesLoaded || categoryId == null ||
+            state.categories.none { it.id == categoryId && it.type == state.type }
+        ) {
             _uiState.update { it.copy(saveError = true) }
             return
         }
@@ -190,6 +204,9 @@ class AddEntryViewModel(
         _uiState.update { it.copy(isSaving = true, saveError = false) }
         viewModelScope.launch {
             try {
+                require(categoryRepository.findById(categoryId)?.type == state.type) {
+                    "Category does not match transaction type"
+                }
                 val id = when (state.type) {
                     TransactionType.EXPENSE -> transactionRepository.addExpense(
                         amountMinor = state.amountMinor,
@@ -219,6 +236,8 @@ class AddEntryViewModel(
                     )
                 }
                 _savedEntryId.value = id
+            } catch (exception: CancellationException) {
+                throw exception
             } catch (exception: Exception) {
                 _uiState.update { it.copy(isSaving = false, saveError = true) }
             }
@@ -244,50 +263,56 @@ class AddEntryViewModel(
 }
 
 private const val MAX_AMOUNT_DIGITS = 9
-private const val MAX_AMOUNT_MINOR = 999_999_999L * 100
+private const val MAX_AMOUNT_MINOR = 999_999_999L * 100 + 99
 
 /** Keeps only digits and one decimal separator, with at most two decimal places. */
-internal fun sanitizeAmountInput(raw: String): String {
+internal fun sanitizeAmountInput(raw: String, locale: Locale = Locale.getDefault()): String {
+    val decimalSeparator = DecimalFormatSymbols.getInstance(locale).decimalSeparator
     val builder = StringBuilder()
     var hasDecimal = false
-    var digits = 0
+    var integerDigits = 0
+    var fractionalDigits = 0
 
     for (char in raw) {
         when {
-            char.isDigit() && digits < MAX_AMOUNT_DIGITS -> {
-                builder.append(char)
-                digits++
+            char.isDigit() -> {
+                if (!hasDecimal && integerDigits < MAX_AMOUNT_DIGITS) {
+                    builder.append(Character.digit(char, 10))
+                    integerDigits++
+                } else if (hasDecimal && fractionalDigits < 2) {
+                    builder.append(Character.digit(char, 10))
+                    fractionalDigits++
+                }
             }
 
-            char == '.' && !hasDecimal -> {
-                builder.append(char)
+            char == decimalSeparator && !hasDecimal -> {
+                builder.append(decimalSeparator)
                 hasDecimal = true
             }
         }
     }
 
-    val value = builder.toString()
-    val parts = value.split('.')
-    return if (parts.size == 2) "${parts[0]}.${parts[1].take(2)}" else value
+    return builder.toString()
 }
 
 /** Parses a major-unit amount such as "1450.50" into minor units. */
-internal fun parseAmountMinor(input: String): Long {
+internal fun parseAmountMinor(input: String, locale: Locale = Locale.getDefault()): Long {
     if (input.isBlank()) return 0
 
-    val parts = input.split('.')
-    val rupees = parts.getOrNull(0)?.toLongOrNull() ?: return 0
+    val parts = input.split(DecimalFormatSymbols.getInstance(locale).decimalSeparator)
+    val rupees = parts[0].ifEmpty { "0" }.toLongOrNull() ?: return 0
     val paise = parts.getOrNull(1)?.padEnd(2, '0')?.take(2)?.toLongOrNull() ?: 0
     return rupees * 100 + paise
 }
 
 /** Formats minor units for the amount field without grouping separators. */
-internal fun formatAmountInput(amountMinor: Long): String {
+internal fun formatAmountInput(amountMinor: Long, locale: Locale = Locale.getDefault()): String {
     val rupees = amountMinor / 100
     val paise = amountMinor % 100
     return if (paise == 0L) {
         rupees.toString()
     } else {
-        String.format(Locale.US, "%d.%02d", rupees, paise)
+        val decimalSeparator = DecimalFormatSymbols.getInstance(locale).decimalSeparator
+        "$rupees$decimalSeparator${paise.toString().padStart(2, '0')}"
     }
 }
