@@ -37,4 +37,21 @@
     <string name="entry_cancel">Cancel</string>
     <string name="entry_save_error">Couldn’t save. Please try again.</string>
     <string name="entry_saved">Entry saved</string>
+    <string name="ledger_title">Expenses Ledger</string>
+    <string name="ledger_brand">EXPENSE ART</string>
+    <string name="ledger_selection_total">Selected entries</string>
+    <plurals name="ledger_entries">
+        <item quantity="one">%d entry this month</item>
+        <item quantity="other">%d entries this month</item>
+    </plurals>
+    <string name="ledger_previous_month">Previous</string>
+    <string name="ledger_next_month">Next</string>
+    <string name="ledger_all">All</string>
+    <string name="ledger_total_expenses">Total expenses</string>
+    <string name="ledger_total_income">Total income</string>
+    <string name="ledger_recent_activity">Recent Activity</string>
+    <string name="ledger_empty">No entries for this selection. Tap + to add an entry.</string>
+    <string name="ledger_load_error">Couldn’t load entries. Please reopen the app to try again.</string>
+    <string name="ledger_today">Today, %1$s</string>
+    <string name="ledger_yesterday">Yesterday, %1$s</string>
 </resources>

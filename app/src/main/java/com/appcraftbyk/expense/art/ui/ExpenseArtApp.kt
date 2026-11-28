@@ -3,8 +3,10 @@ package com.appcraftbyk.expense.art.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FloatingActionButton
@@ -50,6 +52,10 @@ fun ExpenseArtApp(viewModel: ExpenseArtViewModel = viewModel()) {
     val addEntryViewModel: AddEntryViewModel = viewModel(
         factory = remember(application) { AddEntryViewModel.factory(application) }
     )
+    val expensesViewModel: ExpensesViewModel = viewModel(
+        factory = remember(application) { ExpensesViewModel.factory(application) }
+    )
+    val expensesState by expensesViewModel.uiState.collectAsStateWithLifecycle()
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val entryState by addEntryViewModel.uiState.collectAsStateWithLifecycle()
@@ -59,9 +65,11 @@ fun ExpenseArtApp(viewModel: ExpenseArtViewModel = viewModel()) {
     val savedMessage = stringResource(R.string.entry_saved)
 
     LaunchedEffect(savedEntryId) {
-        if (savedEntryId == null) return@LaunchedEffect
+        val entryId = savedEntryId ?: return@LaunchedEffect
 
         viewModel.onSheetDismissed()
+        expensesViewModel.showSavedEntry(entryId)
+        viewModel.onTabSelected(AppTab.Expenses)
         addEntryViewModel.consumeSaved()
         scope.launch {
             snackbarHostState.showSnackbar(savedMessage)
@@ -87,10 +95,16 @@ fun ExpenseArtApp(viewModel: ExpenseArtViewModel = viewModel()) {
 
         ExpenseArtAppContent(
             uiState = uiState,
+            expensesState = expensesState,
+            onLedgerTypeSelected = expensesViewModel::selectType,
+            onCategorySelected = expensesViewModel::selectCategory,
+            onMonthChanged = expensesViewModel::changeMonth,
             snackbarHostState = snackbarHostState,
             onTabSelected = viewModel::onTabSelected,
             onAddClick = {
-                addEntryViewModel.start(TransactionType.EXPENSE)
+                addEntryViewModel.start(
+                    if (uiState.selectedTab == AppTab.Expenses) expensesState.type else TransactionType.EXPENSE
+                )
                 viewModel.onAddClick()
             }
         )
@@ -122,48 +136,63 @@ private fun ExpenseArtAppContent(
     uiState: ExpenseArtUiState,
     snackbarHostState: SnackbarHostState,
     onTabSelected: (AppTab) -> Unit,
-    onAddClick: () -> Unit
+    onAddClick: () -> Unit,
+    expensesState: ExpensesUiState = ExpensesUiState(),
+    onLedgerTypeSelected: (TransactionType) -> Unit = {},
+    onCategorySelected: (Long?) -> Unit = {},
+    onMonthChanged: (Int) -> Unit = {}
 ) {
     BackHandler(enabled = uiState.selectedTab != AppTab.Home) {
         onTabSelected(AppTab.Home)
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAddClick) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_stitch_add),
-                    contentDescription = stringResource(R.string.add_transaction)
-                )
-            }
-        },
-        bottomBar = {
-            NavigationBar {
-                AppTab.entries.forEach { tab ->
-                    val label = stringResource(tab.labelRes)
-                    NavigationBarItem(
-                        selected = tab == uiState.selectedTab,
-                        onClick = { onTabSelected(tab) },
-                        icon = {
-                            Icon(
-                                painter = painterResource(tab.iconRes),
-                                contentDescription = null
-                            )
-                        },
-                        label = { Text(text = label) }
+    val shellColors = if (uiState.selectedTab == AppTab.Expenses) expensesColorScheme()
+        else MaterialTheme.colorScheme
+    MaterialTheme(colorScheme = shellColors) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            floatingActionButton = {
+                FloatingActionButton(onClick = onAddClick) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_stitch_add),
+                        contentDescription = stringResource(R.string.add_transaction)
                     )
+                }
+            },
+            bottomBar = {
+                NavigationBar {
+                    AppTab.entries.forEach { tab ->
+                        val label = stringResource(tab.labelRes)
+                        NavigationBarItem(
+                            selected = tab == uiState.selectedTab,
+                            onClick = { onTabSelected(tab) },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(tab.iconRes),
+                                    contentDescription = null
+                                )
+                            },
+                            label = { Text(text = label) }
+                        )
+                    }
+                }
+            }
+        ) { innerPadding ->
+            Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.TopCenter) {
+                if (uiState.selectedTab == AppTab.Expenses) {
+                    ExpensesScreen(
+                        state = expensesState,
+                        onTypeSelected = onLedgerTypeSelected,
+                        onCategorySelected = onCategorySelected,
+                        onMonthChanged = onMonthChanged,
+                        modifier = Modifier.fillMaxHeight()
+                    )
+                } else {
+                    EmptyTabContent(tab = uiState.selectedTab, modifier = Modifier.fillMaxSize())
                 }
             }
         }
-    ) { innerPadding ->
-        EmptyTabContent(
-            tab = uiState.selectedTab,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        )
     }
 }
 

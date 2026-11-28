@@ -13,8 +13,11 @@ import com.appcraftbyk.expense.art.data.local.TransactionType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -173,12 +176,94 @@ class AddEntryViewModelTest {
         assertEquals("1450", formatAmountInput(145_000L))
     }
 
+    @Test
+    fun `saved expense appears live in ledger with category payment and exact total`() = runTest {
+        val ledger = createLedger()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { ledger.uiState.collect {} }
+        advanceUntilIdle()
+        assertFalse(ledger.uiState.value.isLoading)
+        assertTrue(ledger.uiState.value.days.isEmpty())
+
+        viewModel.start(TransactionType.EXPENSE)
+        advanceUntilIdle()
+        viewModel.onAmountChanged("1450.50")
+        viewModel.onNoteChanged("Dinner with team")
+        viewModel.save()
+        advanceUntilIdle()
+
+        val state = ledger.uiState.value
+        assertEquals(145_050L, state.totalMinor)
+        val entry = state.days.single().entries.single()
+        assertEquals("Dinner with team", entry.transaction.note)
+        assertEquals("Food & Dining", entry.category)
+        assertEquals("UPI", entry.paymentMethod)
+    }
+
+    @Test
+    fun `ledger filters months types and categories and reveals backdated saved entry`() = runTest {
+        val ledger = createLedger()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { ledger.uiState.collect {} }
+        val repository = TransactionRepository(transactionDao)
+        val start = monthStart(fixedNow)
+        repository.addExpense(100, 1, occurredAt = start)
+        repository.addExpense(200, 2, occurredAt = fixedNow)
+        repository.addIncome(500, 3, occurredAt = fixedNow)
+        val backdatedId = repository.addExpense(300, 1, occurredAt = start - 1)
+        repository.addExpense(400, 1, occurredAt = shiftMonth(start, 1))
+        advanceUntilIdle()
+        assertEquals(300L, ledger.uiState.value.totalMinor)
+        assertEquals(300L, ledger.uiState.value.expenseTotalMinor)
+        assertEquals(500L, ledger.uiState.value.incomeTotalMinor)
+        assertEquals(2, ledger.uiState.value.expenseCount)
+        assertEquals(1, ledger.uiState.value.incomeCount)
+        assertEquals(2L, ledger.uiState.value.days.first().entries.first().transaction.id)
+
+        ledger.selectCategory(2)
+        advanceUntilIdle()
+        assertEquals(200L, ledger.uiState.value.totalMinor)
+        assertEquals(300L, ledger.uiState.value.expenseTotalMinor)
+        assertEquals(500L, ledger.uiState.value.incomeTotalMinor)
+        ledger.selectType(TransactionType.INCOME)
+        advanceUntilIdle()
+        assertEquals(500L, ledger.uiState.value.totalMinor)
+        assertEquals(null, ledger.uiState.value.selectedCategoryId)
+
+        ledger.showSavedEntry(backdatedId)
+        advanceUntilIdle()
+        assertEquals(TransactionType.EXPENSE, ledger.uiState.value.type)
+        assertEquals(monthStart(start - 1), ledger.uiState.value.month)
+        assertEquals(backdatedId, ledger.uiState.value.days.single().entries.single().transaction.id)
+        ledger.changeMonth(2)
+        advanceUntilIdle()
+        assertEquals(400L, ledger.uiState.value.totalMinor)
+        assertEquals(400L, ledger.uiState.value.expenseTotalMinor)
+        assertEquals(0L, ledger.uiState.value.incomeTotalMinor)
+        assertEquals(1, ledger.uiState.value.expenseCount)
+        assertEquals(0, ledger.uiState.value.incomeCount)
+    }
+
+    @Test
+    fun `ledger formats paise and Indian digit grouping`() {
+        assertEquals("₹0.00", formatLedgerAmount(0))
+        assertEquals("₹1,450.50", formatLedgerAmount(145_050))
+        assertEquals("₹1,25,000.01", formatLedgerAmount(12_500_001))
+    }
+
+    private fun createLedger() = ExpensesViewModel(
+        TransactionRepository(transactionDao),
+        CategoryRepository(FakeCategoryDao(expenseCategories, incomeCategories)),
+        PaymentMethodRepository(FakePaymentMethodDao(paymentMethods)),
+        now = { fixedNow }
+    )
+
     private class FakeTransactionDao : TransactionDao {
         val inserted = mutableListOf<TransactionEntity>()
+        private val records = MutableStateFlow<List<TransactionEntity>>(emptyList())
 
         override suspend fun insert(transaction: TransactionEntity): Long {
             val stored = transaction.copy(id = inserted.size + 1L)
             inserted += stored
+            records.value = inserted.toList()
             return stored.id
         }
 
@@ -186,7 +271,7 @@ class AddEntryViewModelTest {
 
         override suspend fun delete(transaction: TransactionEntity) = Unit
 
-        override fun observeAll(): Flow<List<TransactionEntity>> = flowOf(inserted)
+        override fun observeAll(): Flow<List<TransactionEntity>> = records
 
         override fun observeByType(type: TransactionType): Flow<List<TransactionEntity>> =
             flowOf(inserted.filter { it.type == type })

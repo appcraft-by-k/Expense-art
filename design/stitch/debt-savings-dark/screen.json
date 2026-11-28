@@ -1,0 +1,18 @@
+{
+  "deviceType": "MOBILE",
+  "height": "3070",
+  "htmlCode": {
+    "downloadUrl": "https://stitch.googleapis.com/v1/projects/2436117186383209289/files/7d980e99c25f4ca9ac654fd9eacd9952:download",
+    "mimeType": "text/html",
+    "name": "projects/2436117186383209289/screens/7d980e99c25f4ca9ac654fd9eacd9952/fileEntries/html"
+  },
+  "name": "projects/2436117186383209289/screens/7d980e99c25f4ca9ac654fd9eacd9952",
+  "screenType": "DESIGN",
+  "screenshot": {
+    "downloadUrl": "https://stitch.googleapis.com/v1/projects/2436117186383209289/files/screenshot_000660ea45d9227d054cc3067a1d5ff0:download",
+    "mimeType": "image/png",
+    "name": "projects/2436117186383209289/screens/7d980e99c25f4ca9ac654fd9eacd9952/fileEntries/screenshot"
+  },
+  "title": "Debt & Savings (Dark)",
+  "width": "780"
+}
