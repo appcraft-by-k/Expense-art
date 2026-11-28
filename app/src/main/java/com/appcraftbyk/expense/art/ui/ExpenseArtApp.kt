@@ -56,6 +56,10 @@ fun ExpenseArtApp(viewModel: ExpenseArtViewModel = viewModel()) {
         factory = remember(application) { ExpensesViewModel.factory(application) }
     )
     val expensesState by expensesViewModel.uiState.collectAsStateWithLifecycle()
+    val homeViewModel: HomeViewModel = viewModel(
+        factory = remember(application) { HomeViewModel.factory(application) }
+    )
+    val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val entryState by addEntryViewModel.uiState.collectAsStateWithLifecycle()
@@ -95,6 +99,13 @@ fun ExpenseArtApp(viewModel: ExpenseArtViewModel = viewModel()) {
 
         ExpenseArtAppContent(
             uiState = uiState,
+            homeState = homeState,
+            onHomeMonthChanged = homeViewModel::changeMonth,
+            onBreakdownSelected = homeViewModel::selectBreakdown,
+            onOpenHomeLedger = { type ->
+                expensesViewModel.selectPeriod(homeState.month, type)
+                viewModel.onTabSelected(AppTab.Expenses)
+            },
             expensesState = expensesState,
             onLedgerTypeSelected = expensesViewModel::selectType,
             onCategorySelected = expensesViewModel::selectCategory,
@@ -140,57 +151,69 @@ private fun ExpenseArtAppContent(
     expensesState: ExpensesUiState = ExpensesUiState(),
     onLedgerTypeSelected: (TransactionType) -> Unit = {},
     onCategorySelected: (Long?) -> Unit = {},
-    onMonthChanged: (Int) -> Unit = {}
+    onMonthChanged: (Int) -> Unit = {},
+    homeState: HomeUiState = HomeUiState(),
+    onHomeMonthChanged: (Int) -> Unit = {},
+    onBreakdownSelected: (TransactionType) -> Unit = {},
+    onOpenHomeLedger: (TransactionType) -> Unit = {}
 ) {
     BackHandler(enabled = uiState.selectedTab != AppTab.Home) {
         onTabSelected(AppTab.Home)
     }
 
-    val shellColors = if (uiState.selectedTab == AppTab.Expenses) expensesColorScheme()
-        else MaterialTheme.colorScheme
-    MaterialTheme(colorScheme = shellColors) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            floatingActionButton = {
-                FloatingActionButton(onClick = onAddClick) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_stitch_add),
-                        contentDescription = stringResource(R.string.add_transaction)
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onAddClick,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_stitch_add),
+                    contentDescription = stringResource(R.string.add_transaction)
+                )
+            }
+        },
+        bottomBar = {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest, tonalElevation = 0.dp) {
+                AppTab.entries.forEach { tab ->
+                    val label = stringResource(tab.labelRes)
+                    NavigationBarItem(
+                        selected = tab == uiState.selectedTab,
+                        onClick = { onTabSelected(tab) },
+                        icon = {
+                            Icon(
+                                painter = painterResource(tab.iconRes),
+                                contentDescription = null
+                            )
+                        },
+                        label = { Text(text = label) }
                     )
-                }
-            },
-            bottomBar = {
-                NavigationBar {
-                    AppTab.entries.forEach { tab ->
-                        val label = stringResource(tab.labelRes)
-                        NavigationBarItem(
-                            selected = tab == uiState.selectedTab,
-                            onClick = { onTabSelected(tab) },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(tab.iconRes),
-                                    contentDescription = null
-                                )
-                            },
-                            label = { Text(text = label) }
-                        )
-                    }
                 }
             }
-        ) { innerPadding ->
-            Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.TopCenter) {
-                if (uiState.selectedTab == AppTab.Expenses) {
-                    ExpensesScreen(
-                        state = expensesState,
-                        onTypeSelected = onLedgerTypeSelected,
-                        onCategorySelected = onCategorySelected,
-                        onMonthChanged = onMonthChanged,
-                        modifier = Modifier.fillMaxHeight()
-                    )
-                } else {
-                    EmptyTabContent(tab = uiState.selectedTab, modifier = Modifier.fillMaxSize())
-                }
+        }
+    ) { innerPadding ->
+        Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.TopCenter) {
+            if (uiState.selectedTab == AppTab.Expenses) {
+                ExpensesScreen(
+                    state = expensesState,
+                    onTypeSelected = onLedgerTypeSelected,
+                    onCategorySelected = onCategorySelected,
+                    onMonthChanged = onMonthChanged,
+                    modifier = Modifier.fillMaxHeight()
+                )
+            } else if (uiState.selectedTab == AppTab.Home) {
+                HomeScreen(
+                    state = homeState,
+                    onMonthChanged = onHomeMonthChanged,
+                    onBreakdownSelected = onBreakdownSelected,
+                    onOpenLedger = onOpenHomeLedger,
+                    modifier = Modifier.fillMaxHeight()
+                )
+            } else {
+                EmptyTabContent(tab = uiState.selectedTab, modifier = Modifier.fillMaxSize())
             }
         }
     }
@@ -228,7 +251,7 @@ private fun EmptyTabContent(tab: AppTab, modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 private fun ExpenseArtAppPreview() {
-    ExpenseArtTheme(dynamicColor = false) {
+    ExpenseArtTheme {
         ExpenseArtAppContent(
             uiState = ExpenseArtUiState(),
             snackbarHostState = remember { SnackbarHostState() },
@@ -241,7 +264,7 @@ private fun ExpenseArtAppPreview() {
 @Preview(showBackground = true, widthDp = 420, heightDp = 900)
 @Composable
 private fun AddEntryFormPreview() {
-    ExpenseArtTheme(dynamicColor = false) {
+    ExpenseArtTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.surface

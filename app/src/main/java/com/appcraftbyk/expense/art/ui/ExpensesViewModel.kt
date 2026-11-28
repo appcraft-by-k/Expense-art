@@ -97,6 +97,10 @@ class ExpensesViewModel(
         selection.update { it.copy(month = shiftMonth(it.month, offset)) }
     }
 
+    fun selectPeriod(month: Long, type: TransactionType) {
+        selection.update { it.copy(month = monthStart(month), type = type, selectedCategoryId = null) }
+    }
+
     fun showSavedEntry(id: Long) {
         viewModelScope.launch {
             try {

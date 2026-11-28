@@ -54,4 +54,18 @@
     <string name="ledger_load_error">Couldn’t load entries. Please reopen the app to try again.</string>
     <string name="ledger_today">Today, %1$s</string>
     <string name="ledger_yesterday">Yesterday, %1$s</string>
+    <string name="home_title">Home Dashboard</string>
+    <string name="home_overview">Overview</string>
+    <string name="home_subtitle">Your money at a glance</string>
+    <string name="home_spent">Spent</string>
+    <string name="home_cash_flow">Monthly cash flow</string>
+    <string name="home_balance_description">Income minus expenses for this month</string>
+    <string name="home_income_spent">%1$.0f%% of income spent</string>
+    <string name="home_no_income">No income recorded for this month</string>
+    <string name="home_categories">Top categories</string>
+    <string name="home_categories_empty">No entries for this type in this month.</string>
+    <string name="home_view_breakdown">View breakdown</string>
+    <string name="home_recent_subtitle">Latest income and expenses in this month</string>
+    <string name="home_view_expenses">View expenses</string>
+    <string name="home_view_income">View income</string>
 </resources>

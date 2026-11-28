@@ -46,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.appcraftbyk.expense.art.R
@@ -65,9 +66,7 @@ fun ExpensesScreen(
     onMonthChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    MaterialTheme(colorScheme = expensesColorScheme()) {
-        ExpensesLedger(state, onTypeSelected, onCategorySelected, onMonthChanged, modifier)
-    }
+    ExpensesLedger(state, onTypeSelected, onCategorySelected, onMonthChanged, modifier)
 }
 
 @Composable
@@ -86,14 +85,14 @@ private fun ExpensesLedger(
     LazyColumn(
         state = listState,
         modifier = modifier.widthIn(max = 840.dp).fillMaxWidth().background(colors.background),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 96.dp)
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 96.dp)
     ) {
         item {
-            Column(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.ledger_brand), color = colors.primary,
                     style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.ledger_title), color = colors.onSurface,
-                    style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             }
         }
         item {
@@ -101,26 +100,35 @@ private fun ExpensesLedger(
             Spacer(Modifier.height(16.dp))
         }
         item {
-            Row(Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { onMonthChanged(-1) }) {
-                    Icon(painterResource(R.drawable.ic_expand_more),
-                        stringResource(R.string.ledger_previous_month), Modifier.rotate(90f), tint = colors.primary)
-                }
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerLow) {
+                Row(Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.ic_calendar_today), null, Modifier.size(18.dp), tint = colors.primary)
-                    Text(formatLedgerDate(state.month, "MMMM yyyy"), color = colors.onSurface,
-                        textAlign = TextAlign.Center, style = MaterialTheme.typography.titleSmall)
+                    IconButton(onClick = { onMonthChanged(-1) }) {
+                        Icon(painterResource(R.drawable.ic_expand_more),
+                            stringResource(R.string.ledger_previous_month), Modifier.rotate(90f), tint = colors.primary)
+                    }
+                    Row(Modifier.weight(1f).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(R.drawable.ic_calendar_today), null, Modifier.size(18.dp), tint = colors.primary)
+                        Text(formatLedgerDate(state.month, "MMMM yyyy"), color = colors.onSurface,
+                            textAlign = TextAlign.Center, style = MaterialTheme.typography.titleSmall)
+                    }
+                    IconButton(onClick = { onMonthChanged(1) }) {
+                        Icon(painterResource(R.drawable.ic_expand_more),
+                            stringResource(R.string.ledger_next_month), Modifier.rotate(-90f), tint = colors.primary)
+                    }
                 }
-                IconButton(onClick = { onMonthChanged(1) }) {
-                    Icon(painterResource(R.drawable.ic_expand_more),
-                        stringResource(R.string.ledger_next_month), Modifier.rotate(-90f), tint = colors.primary)
-                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+        if (!state.isLoading && !state.hasError) {
+            item {
+                MonthlyOverview(state)
+                Spacer(Modifier.height(20.dp))
             }
         }
         item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 20.dp)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {
                 item {
                     LedgerFilter(stringResource(R.string.ledger_all), state.selectedCategoryId == null,
                         onClick = { onCategorySelected(null) })
@@ -142,11 +150,7 @@ private fun ExpensesLedger(
             }
             else -> {
                 item {
-                    MonthlyOverview(state)
-                    Spacer(Modifier.height(24.dp))
-                }
-                item {
-                    Row(Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.ledger_recent_activity), Modifier.weight(1f),
@@ -157,7 +161,7 @@ private fun ExpensesLedger(
                                 style = MaterialTheme.typography.labelLarge, color = colors.primary)
                         }
                     }
-                    Row(Modifier.fillMaxWidth().padding(bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.ledger_selection_total), Modifier.weight(1f),
                             style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                         Text(signedAmount(state.totalMinor, state.type), color = colors.onSurface,
@@ -174,7 +178,7 @@ private fun ExpensesLedger(
                 }
                 state.days.forEach { day ->
                     item(key = "day_${day.date}") {
-                        Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp),
+                        Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Text(ledgerDayLabel(day.date), Modifier.weight(1f),
                                 color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
@@ -223,78 +227,94 @@ private fun LedgerFilter(label: String, selected: Boolean, onClick: () -> Unit) 
 
 @Composable
 private fun MonthlyOverview(state: ExpensesUiState) {
-    val stackedForText = LocalDensity.current.fontScale > 1.3f
+    val stackedForText = LocalDensity.current.fontScale > 1.3f ||
+        maxOf(formatLedgerAmount(state.expenseTotalMinor).length, formatLedgerAmount(state.incomeTotalMinor).length) > 13
     BoxWithConstraints {
-        if (maxWidth < 340.dp || stackedForText) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MonthlySummary(TransactionType.EXPENSE, state.expenseTotalMinor, state.expenseCount, Modifier.fillMaxWidth())
-                MonthlySummary(TransactionType.INCOME, state.incomeTotalMinor, state.incomeCount, Modifier.fillMaxWidth())
+        if (maxWidth < 300.dp || stackedForText) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                MonthlySummary(TransactionType.EXPENSE, state.expenseTotalMinor, state.expenseCount, state.type == TransactionType.EXPENSE, Modifier.fillMaxWidth())
+                MonthlySummary(TransactionType.INCOME, state.incomeTotalMinor, state.incomeCount, state.type == TransactionType.INCOME, Modifier.fillMaxWidth())
             }
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MonthlySummary(TransactionType.EXPENSE, state.expenseTotalMinor, state.expenseCount, Modifier.weight(1f))
-                MonthlySummary(TransactionType.INCOME, state.incomeTotalMinor, state.incomeCount, Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MonthlySummary(TransactionType.EXPENSE, state.expenseTotalMinor, state.expenseCount, state.type == TransactionType.EXPENSE, Modifier.weight(1f))
+                MonthlySummary(TransactionType.INCOME, state.incomeTotalMinor, state.incomeCount, state.type == TransactionType.INCOME, Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun MonthlySummary(type: TransactionType, amount: Long, count: Int, modifier: Modifier) {
+private fun MonthlySummary(type: TransactionType, amount: Long, count: Int, highlighted: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val expense = type == TransactionType.EXPENSE
-    val accent = if (expense) colors.error else colors.secondary
-    Surface(modifier, shape = RoundedCornerShape(20.dp), color = colors.surfaceContainerLow) {
+    val foreground = if (highlighted) colors.onPrimary else colors.onSurface
+    val supporting = if (highlighted) colors.onPrimary else colors.onSurfaceVariant
+    Surface(modifier, shape = RoundedCornerShape(20.dp), color = if (highlighted) colors.primary else colors.surfaceContainerLowest) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Surface(shape = CircleShape, color = if (expense) colors.errorContainer else colors.secondaryContainer) {
+            Surface(shape = CircleShape, color = if (highlighted) colors.onPrimary.copy(alpha = 0.16f) else colors.primaryContainer) {
                 Icon(painterResource(if (expense) R.drawable.ic_stitch_money_borrowed else R.drawable.ic_stitch_money_lent),
-                    null, Modifier.padding(10.dp).size(20.dp), tint = accent)
+                    null, Modifier.padding(8.dp).size(18.dp), tint = if (highlighted) foreground else colors.onPrimaryContainer)
             }
             Text(stringResource(if (expense) R.string.ledger_total_expenses else R.string.ledger_total_income),
-                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                style = MaterialTheme.typography.bodySmall, color = supporting)
             Text(formatLedgerAmount(amount), style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
-                fontWeight = FontWeight.Bold, color = colors.onSurface)
+                fontWeight = FontWeight.Bold, color = foreground)
             Text(pluralStringResource(R.plurals.ledger_entries, count, count),
-                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                style = MaterialTheme.typography.bodySmall, color = supporting)
         }
     }
 }
 
 @Composable
-private fun LedgerEntryRow(entry: LedgerEntry, first: Boolean, last: Boolean) {
+internal fun LedgerEntryRow(entry: LedgerEntry, first: Boolean, last: Boolean, showDate: Boolean = false) {
     val record = entry.transaction
     val colors = MaterialTheme.colorScheme
-    val accent = if (record.type == TransactionType.EXPENSE) colors.error else colors.secondary
-    val stackedForText = LocalDensity.current.fontScale > 1.3f
+    val accent = if (record.type == TransactionType.EXPENSE) colors.error else colors.primary
+    val stackedForText = LocalDensity.current.fontScale > 1.3f ||
+        signedAmount(record.amountMinor, record.type).length > 14
     Surface(shape = RoundedCornerShape(topStart = if (first) 20.dp else 0.dp,
         topEnd = if (first) 20.dp else 0.dp, bottomStart = if (last) 20.dp else 0.dp,
-        bottomEnd = if (last) 20.dp else 0.dp), color = colors.surfaceContainerLow) {
+        bottomEnd = if (last) 20.dp else 0.dp), color = colors.surfaceContainerLowest) {
         Column {
             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.Top) {
-                Surface(shape = CircleShape, color = accent.copy(alpha = 0.12f)) {
+                Surface(shape = RoundedCornerShape(12.dp), color = colors.primaryContainer) {
                     Icon(painterResource(categoryIcon(entry.category)), null,
-                        modifier = Modifier.padding(10.dp).size(20.dp), tint = accent)
+                        modifier = Modifier.padding(10.dp).size(20.dp), tint = colors.onPrimaryContainer)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(record.note ?: entry.category, style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-                    Text(listOfNotNull(entry.category.takeIf { it.isNotBlank() }, entry.paymentMethod).joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                    if (stackedForText) {
-                        Text(signedAmount(record.amountMinor, record.type), color = accent,
-                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"))
+                    BoxWithConstraints {
+                        val stackAmount = stackedForText || maxWidth < 220.dp
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.Top) {
+                                Text(entry.category, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
+                                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                    fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+                                if (!stackAmount) {
+                                    Text(signedAmount(record.amountMinor, record.type), textAlign = TextAlign.End,
+                                        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                        fontWeight = FontWeight.Bold, color = accent)
+                                }
+                            }
+                            if (stackAmount) {
+                                Text(signedAmount(record.amountMinor, record.type), color = accent,
+                                    fontWeight = FontWeight.SemiBold,
+                                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"))
+                            }
+                        }
                     }
-                    Text(formatLedgerDate(record.occurredAt, "hh:mm a"),
+                    record.note?.takeIf { it.isNotBlank() }?.let { note ->
+                        Text(note, style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis, color = colors.onSurfaceVariant)
+                    }
+                    Text(listOfNotNull(entry.paymentMethod,
+                        formatLedgerDate(record.occurredAt, if (showDate) "d MMM · hh:mm a" else "hh:mm a")).joinToString(" · "),
                         style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                 }
-                if (!stackedForText) {
-                    Text(signedAmount(record.amountMinor, record.type), Modifier.weight(0.8f), textAlign = TextAlign.End,
-                        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                        fontWeight = FontWeight.Bold, color = accent)
-                }
             }
-            if (!last) HorizontalDivider(Modifier.padding(start = 68.dp, end = 16.dp), color = colors.outlineVariant.copy(alpha = 0.5f))
+            if (!last) HorizontalDivider(Modifier.padding(start = 68.dp, end = 16.dp), color = colors.outlineVariant.copy(alpha = 0.4f))
         }
     }
 }
@@ -332,13 +352,13 @@ private fun formatLedgerDate(timestamp: Long, pattern: String): String =
 @Preview(name = "Large text", widthDp = 320, heightDp = 844, fontScale = 1.6f)
 @Composable
 private fun ExpensesDarkPreview() {
-    ExpenseArtTheme(darkTheme = true, dynamicColor = false) { LedgerPreviewContent() }
+    ExpenseArtTheme(darkTheme = true) { LedgerPreviewContent() }
 }
 
 @Preview(name = "Light tablet", widthDp = 800, heightDp = 1000)
 @Composable
 private fun ExpensesLightPreview() {
-    ExpenseArtTheme(darkTheme = false, dynamicColor = false) { LedgerPreviewContent() }
+    ExpenseArtTheme(darkTheme = false) { LedgerPreviewContent() }
 }
 
 @Composable
