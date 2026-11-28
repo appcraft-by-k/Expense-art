@@ -6,7 +6,7 @@
     <string name="tab_debt_goals">Debt &amp; Goals</string>
     <string name="tab_reminders">Reminders</string>
 
-    <string name="empty_tab_message">Nothing here yet</string>
+    <string name="empty_tab_message">Feature under construction</string>
     <string name="add_transaction">Add transaction</string>
 
     <string name="currency_symbol">₹</string>
