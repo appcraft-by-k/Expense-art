@@ -523,6 +523,9 @@ private fun CategorySelector(
             state.categories.forEach { category ->
                 DropdownMenuItem(
                     text = { Text(category.name) },
+                    leadingIcon = {
+                        Icon(painterResource(categoryIcon(category.name)), null, Modifier.size(24.dp))
+                    },
                     onClick = {
                         onCategorySelected(category.id)
                         expanded = false
@@ -544,6 +547,9 @@ private fun CategorySelector(
                     selected = category.id == state.selectedCategoryId,
                     onClick = { onCategorySelected(category.id) },
                     label = { Text(category.name) },
+                    leadingIcon = {
+                        Icon(painterResource(categoryIcon(category.name)), null, Modifier.size(18.dp))
+                    },
                     enabled = enabled
                 )
             }
@@ -587,6 +593,9 @@ private fun PaymentMethodSelector(
             state.paymentMethods.forEach { paymentMethod ->
                 DropdownMenuItem(
                     text = { Text(paymentMethod.name) },
+                    leadingIcon = {
+                        Icon(painterResource(paymentMethodIcon(paymentMethod.name)), null, Modifier.size(24.dp))
+                    },
                     onClick = {
                         onPaymentMethodSelected(paymentMethod.id)
                         expanded = false
@@ -608,6 +617,9 @@ private fun PaymentMethodSelector(
                     selected = paymentMethod.id == state.selectedPaymentMethodId,
                     onClick = { onPaymentMethodSelected(paymentMethod.id) },
                     label = { Text(paymentMethod.name) },
+                    leadingIcon = {
+                        Icon(painterResource(paymentMethodIcon(paymentMethod.name)), null, Modifier.size(18.dp))
+                    },
                     enabled = enabled
                 )
             }

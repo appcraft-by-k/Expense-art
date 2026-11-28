@@ -9,8 +9,8 @@ enum class AppTab(
     @param:StringRes val labelRes: Int,
     @param:DrawableRes val iconRes: Int
 ) {
-    Home(R.string.tab_home, R.drawable.ic_tab_home),
-    Expenses(R.string.tab_expenses, R.drawable.ic_tab_expenses),
-    DebtGoals(R.string.tab_debt_goals, R.drawable.ic_tab_debt_goals),
-    Reminders(R.string.tab_reminders, R.drawable.ic_tab_reminders)
+    Home(R.string.tab_home, R.drawable.ic_stitch_dashboard),
+    Expenses(R.string.tab_expenses, R.drawable.ic_stitch_pie_chart),
+    DebtGoals(R.string.tab_debt_goals, R.drawable.ic_stitch_general_savings),
+    Reminders(R.string.tab_reminders, R.drawable.ic_stitch_payment_reminder)
 }

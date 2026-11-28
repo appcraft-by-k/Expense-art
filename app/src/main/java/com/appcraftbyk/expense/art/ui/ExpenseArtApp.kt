@@ -134,7 +134,7 @@ private fun ExpenseArtAppContent(
         floatingActionButton = {
             FloatingActionButton(onClick = onAddClick) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_add),
+                    painter = painterResource(R.drawable.ic_stitch_add),
                     contentDescription = stringResource(R.string.add_transaction)
                 )
             }
